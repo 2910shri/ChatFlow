@@ -28,9 +28,11 @@ jobs:
           cache: maven
           cache-dependency-path: realtimeChat/pom.xml
 
-      - name: Build Spring Boot
-        run: mvn -B clean package -DskipTests
+      - name: Run JUnit and Mockito tests
+        run: mvn -B test -Dtest=CalculatorTest,AssertionTest,LifeCycleTest,MockitoDemoTest,UserServiceTest
 
+      - name: Build Spring Boot
+        run: mvn -B package -DskipTests
   frontend:
     name: React Build
     runs-on: ubuntu-latest

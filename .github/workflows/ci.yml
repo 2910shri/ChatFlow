@@ -37,6 +37,21 @@ jobs:
       - name: Build Backend Docker Image
         run: docker build -t chatflow-backend:latest .
 
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Publish Backend Image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        run: |
+          docker tag chatflow-backend:latest "$DOCKER_USERNAME/chatflow-backend:latest"
+          docker push "$DOCKER_USERNAME/chatflow-backend:latest"
+
   frontend:
     name: React Build
     runs-on: ubuntu-latest
@@ -64,3 +79,18 @@ jobs:
 
       - name: Build Frontend Docker Image
         run: docker build -t chatflow-frontend:latest .
+
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Publish Frontend Image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        run: |
+          docker tag chatflow-frontend:latest "$DOCKER_USERNAME/chatflow-frontend:latest"
+          docker push "$DOCKER_USERNAME/chatflow-frontend:latest"
